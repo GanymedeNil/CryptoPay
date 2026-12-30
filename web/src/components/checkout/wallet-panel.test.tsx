@@ -43,6 +43,7 @@ describe("WalletPanel", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     resetEip6963ForTests();
   });
 
@@ -111,6 +112,42 @@ describe("WalletPanel", () => {
     pay.mockRejectedValueOnce(new WalletError("rejected"));
     await userEvent.click(button);
     expect(await screen.findByText("You cancelled the request in your wallet.")).toBeInTheDocument();
+  });
+
+  it.each([false, true])("gates optional funding on a wallet shortfall and operator opt-in (%s)", async (enabled) => {
+    vi.stubEnv("NEXT_PUBLIC_BITPONT_FUNDING", String(enabled));
+    startEip6963Discovery();
+    announceMetaMask();
+    const short = new WalletError("insufficient_funds");
+    const pay = vi.fn().mockRejectedValueOnce(short).mockImplementationOnce(({ onStep }) => {
+      onStep("confirm");
+      throw short;
+    }).mockRejectedValueOnce(new WalletError("rejected"));
+    vi.mocked(loadWalletAdapter).mockResolvedValue({ pay });
+    const native = quote({ ...evmQuote, asset_id: "eth-ethereum", contract_address: "", symbol: "ETH", decimals: 18 });
+    const submitted = vi.fn();
+    renderWithProviders(<WalletPanel quote={native} walletConnectProjectId="" disabled={false} onSubmitted={submitted} />);
+    const button = await screen.findByRole("button", { name: "Pay with MetaMask" });
+    await userEvent.click(button);
+    expect(await screen.findByText(/Not enough balance/)).toBeInTheDocument();
+    expect(screen.queryByText(/Bitpont/)).toBeNull();
+    await userEvent.click(button);
+    if (enabled) {
+      await userEvent.click(await screen.findByText("Get ETH on Ethereum with Bitpont"));
+      const link = screen.getByRole("link", { name: /Bridge ETH from Base/ });
+      expect(link).toHaveAttribute("href", "https://www.bitpont.com/bridge/base/eth/ethereum/eth/#bridgeTicket");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      expect(screen.getByRole("link", { name: /Swap USDC/ })).toHaveAttribute(
+        "href", "https://www.bitpont.com/swap/ethereum/usdc/eth/#swap-workspace",
+      );
+    } else {
+      expect(screen.queryByText(/Bitpont/)).toBeNull();
+    }
+    expect(pay).toHaveBeenCalledTimes(2);
+    expect(submitted).not.toHaveBeenCalled();
+    await userEvent.click(button);
+    expect(await screen.findByText(/cancelled the request/)).toBeInTheDocument();
+    expect(screen.queryByText(/Bitpont/)).toBeNull();
   });
 
   it("disables wallet payments after the deadline", async () => {

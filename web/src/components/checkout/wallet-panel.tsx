@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { Quote } from "@/lib/api/types";
-import { amountToPayBase, paymentUriFor } from "@/lib/checkout/payment";
+import { amountToPayBase, nativeFundingFor, paymentUriFor } from "@/lib/checkout/payment";
 import { explorerTxUrl } from "@/lib/explorer";
 import { shortenHash } from "@/lib/format/address";
 import { useT } from "@/lib/i18n";
@@ -35,7 +35,7 @@ import { CopyButton } from "./copy-button";
 type PayState =
   | { status: "idle" }
   | { status: "working"; optionId: string; step: PayStep }
-  | { status: "error"; optionId: string; error: WalletError }
+  | { status: "error"; optionId: string; error: WalletError; confirming: boolean }
   | { status: "submitted"; optionId: string; txHash: string };
 
 // ---- injected wallet detection (re-checked as late wallets inject) --------
@@ -143,9 +143,15 @@ export function WalletPanel({
   }, [options.length, quote.family]);
 
   const busy = state.status === "working";
+  const funding =
+    process.env.NEXT_PUBLIC_BITPONT_FUNDING === "true" && !disabled &&
+    state.status === "error" && state.confirming && state.error.code === "insufficient_funds"
+      ? nativeFundingFor(quote)
+      : undefined;
 
   async function pay(option: WalletOption) {
     setState({ status: "working", optionId: option.id, step: "connecting" });
+    let confirming = false;
     try {
       const adapter = await loadWalletAdapter(quote.family);
       const { txHash } = await adapter.pay({
@@ -153,12 +159,15 @@ export function WalletPanel({
         quote,
         amountBase: amountToPayBase(quote),
         walletConnectProjectId,
-        onStep: (step) => setState({ status: "working", optionId: option.id, step }),
+        onStep: (step) => {
+          confirming = step === "confirm";
+          setState({ status: "working", optionId: option.id, step });
+        },
       });
       setState({ status: "submitted", optionId: option.id, txHash });
       onSubmitted?.(txHash);
     } catch (e) {
-      setState({ status: "error", optionId: option.id, error: normalizeWalletError(e) });
+      setState({ status: "error", optionId: option.id, error: normalizeWalletError(e), confirming });
     }
   }
 
@@ -258,6 +267,25 @@ export function WalletPanel({
           </Alert>
         )}
       </div>
+
+      {funding && (
+        <details className="space-y-2 rounded-xl border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">
+            {t("wallet.funding.title", { symbol: quote.symbol, network: funding.network })}
+          </summary>
+          <p className="text-muted-foreground">{t("wallet.funding.hint")}</p>
+          {funding.swap && (
+            <a className="block underline" href={funding.swap} target="_blank" rel="noopener noreferrer">
+              {t("wallet.funding.swap", { network: funding.network })}
+              <span className="sr-only">{t("common.externalLink")}</span>
+            </a>
+          )}
+          <a className="block underline" href={funding.bridge} target="_blank" rel="noopener noreferrer">
+            {t("wallet.funding.bridge", { input: funding.input, from: funding.from })}
+            <span className="sr-only">{t("common.externalLink")}</span>
+          </a>
+        </details>
+      )}
 
       {options.length === 0 && (
         <p className="text-sm leading-relaxed text-muted-foreground">

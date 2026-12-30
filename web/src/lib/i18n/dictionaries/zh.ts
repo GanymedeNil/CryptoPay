@@ -195,6 +195,12 @@ export const zh = {
       pending: "钱包中已有待处理的请求，请先打开钱包处理。",
       unknown: "钱包返回错误：{message}",
     },
+    funding: {
+      title: "通过 Bitpont 在 {network} 上获取 {symbol}",
+      hint: "请将资金转入您自己的钱包，返回后核对付款截止时间，再单独支付账单。兑换需要网络手续费。Bitpont 可能收取费用。",
+      swap: "在 {network} 上兑换 USDC",
+      bridge: "从 {from} 跨链转入 {input}",
+    },
     hints: {
       solanaDevnet: "这是 Devnet 付款：请先在钱包设置中开启开发者/测试网模式并切换到 Devnet。",
       tronNile: "这是 Nile 测试网付款：请先在 TronLink 中切换到 Nile 测试网。",

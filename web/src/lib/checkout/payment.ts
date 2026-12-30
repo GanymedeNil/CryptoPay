@@ -73,6 +73,44 @@ export function paymentUriFor(quote: Quote): string {
   return buildPaymentUri(quote, amountToPayBase(quote)) || quote.payment_uri;
 }
 
+// Only native payments share an asset with their network fee. A wallet's
+// insufficient_funds error for a token does not say which balance is short.
+const fundingRoutes = [
+  {
+    chain: "ethereum", id: "1", network: "Ethereum", from: "Base", input: "ETH",
+    swap: "https://www.bitpont.com/swap/ethereum/usdc/eth/#swap-workspace",
+    bridge: "https://www.bitpont.com/bridge/base/eth/ethereum/eth/#bridgeTicket",
+  },
+  {
+    chain: "base", id: "8453", network: "Base", from: "Arbitrum", input: "ETH",
+    swap: "https://www.bitpont.com/swap/base/usdc/eth/#swap-workspace",
+    bridge: "https://www.bitpont.com/bridge/arbitrum/eth/base/eth/#bridgeTicket",
+  },
+  {
+    chain: "arbitrum", id: "42161", network: "Arbitrum", from: "Base", input: "ETH",
+    bridge: "https://www.bitpont.com/bridge/base/eth/arbitrum/eth/#bridgeTicket",
+  },
+  {
+    chain: "solana", id: "", network: "Solana", from: "Base", input: "USDC",
+    swap: "https://www.bitpont.com/swap/usdc/sol/#swap-workspace",
+    bridge: "https://www.bitpont.com/bridge/base/usdc/solana/sol/#bridgeTicket",
+  },
+];
+
+export function nativeFundingFor(quote: Quote) {
+  if (
+    quote.status !== "active" || quote.is_testnet !== false || quote.contract_address !== "" ||
+    quote.amount_received_base !== "0" || quote.amount_remaining_base !== quote.amount_base ||
+    !/^[1-9]\d*$/.test(quote.amount_base)
+  ) return;
+  const solana = quote.chain_id === "solana";
+  if (
+    quote.family !== (solana ? "solana" : "evm") || quote.decimals !== (solana ? 9 : 18) ||
+    quote.symbol !== (solana ? "SOL" : "ETH") || quote.asset_id !== (solana ? "sol-solana" : `eth-${quote.chain_id}`)
+  ) return;
+  return fundingRoutes.find((r) => r.chain === quote.chain_id && r.id === quote.network_id);
+}
+
 /** Token standard label shown next to the network ("TRC-20", "BEP-20", …). */
 export function tokenStandard(asset: Pick<AssetInfo, "family" | "chain_id" | "contract_address">): string | null {
   if (!asset.contract_address) return null;

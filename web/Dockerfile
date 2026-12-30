@@ -39,6 +39,7 @@ CMD ["sh", "-c", "pnpm lint && pnpm typecheck && pnpm test"]
 # ---- build -------------------------------------------------------------------
 FROM source AS build
 ARG BACKEND_URL=http://backend:8080
+ARG NEXT_PUBLIC_BITPONT_FUNDING=false
 ARG NEXT_PUBLIC_SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
 ARG NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL=https://api.devnet.solana.com
 ENV BACKEND_URL=$BACKEND_URL \

@@ -40,6 +40,7 @@ recharts 3 (admin), Vitest 5, pnpm, Node ≥ 20.9 (developed on Node 24).
 | Variable | Where | Default | |
 |---|---|---|---|
 | `BACKEND_URL` | server | `http://localhost:8080` | Go backend. `/api/*` and `/healthz` are proxied to it so the browser stays same-origin. |
+| `NEXT_PUBLIC_BITPONT_FUNDING` | browser, build time | `false` | Set to `true` for optional Bitpont links after a wallet reports insufficient funds. |
 | `NEXT_PUBLIC_SOLANA_RPC_URL` | browser, build time | `https://api.mainnet-beta.solana.com` | Solana RPC used only to fetch a recent blockhash for wallet payments. The public endpoint is rate limited: set your own in production. |
 | `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | browser, build time | `https://api.devnet.solana.com` | Same, for devnet assets. |
 | `PORT`, `HOSTNAME` | standalone server | `3000`, `0.0.0.0` | |
@@ -308,6 +309,15 @@ Each family implements `WalletAdapter.pay({ option, quote, amountBase, onStep })
 detected). Detection (`injected.ts`, `evm/eip6963.ts`) is dependency free.
 Errors are normalised to `rejected | wrong_network | insufficient_funds |
 not_installed | unsupported | pending | unknown`.
+
+With `NEXT_PUBLIC_BITPONT_FUNDING=true` at build time (Docker accepts
+`--build-arg NEXT_PUBLIC_BITPONT_FUNDING=true`), a shortfall at wallet
+confirmation can show funding options for unpaid native ETH invoices on
+Ethereum, Base and Arbitrum, or SOL on Solana. The payer chooses whether
+to open Bitpont. The static links omit invoice and wallet data. Bitpont
+may earn fees. The payer funds their own wallet, checks the deadline and
+pays separately. Token payments are excluded because the error can also
+mean the payer lacks gas.
 
 | Family | Wallets | Flow |
 |---|---|---|
