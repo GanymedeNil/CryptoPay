@@ -189,6 +189,12 @@ export const en: Dictionary = {
       pending: "Your wallet already has a pending request. Open the wallet to finish it first.",
       unknown: "The wallet returned an error: {message}",
     },
+    funding: {
+      title: "Get {symbol} on {network} with Bitpont",
+      hint: "Fund your own wallet, then check the invoice deadline and pay separately. Swaps require gas. Bitpont may earn fees.",
+      swap: "Swap USDC on {network}",
+      bridge: "Bridge {input} from {from}",
+    },
     hints: {
       solanaDevnet: "This is a Devnet payment: turn on developer / testnet mode in your wallet settings and select Devnet first.",
       tronNile: "This is a Nile testnet payment: switch TronLink to the Nile testnet first.",

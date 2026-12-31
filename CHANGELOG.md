@@ -9,6 +9,11 @@ called out under **Changed** or **Removed**. How a release is cut:
 
 ## [Unreleased]
 
+### Added
+
+- Optional Bitpont funding links after a wallet reports insufficient funds
+  for native ETH or SOL at checkout. Disabled by default.
+
 ## [0.1.0] - 2026-11-18
 
 First release.

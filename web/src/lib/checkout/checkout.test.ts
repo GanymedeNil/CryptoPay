@@ -7,10 +7,40 @@ import {
   amountToPayBase,
   buildPaymentUri,
   isOpenStatus,
+  nativeFundingFor,
   paymentUriFor,
   tokenStandard,
 } from "./payment";
 import { deriveScreen, isTerminalScreen } from "./view-state";
+
+describe("native funding", () => {
+  const eth = quote({
+    family: "evm", chain_id: "base", network_id: "8453", asset_id: "eth-base",
+    symbol: "ETH", contract_address: "", decimals: 18,
+  });
+
+  it("selects only the requested native coin and network", () => {
+    expect(nativeFundingFor(eth)?.bridge).toBe("https://www.bitpont.com/bridge/arbitrum/eth/base/eth/#bridgeTicket");
+    const arb = { ...eth, chain_id: "arbitrum", network_id: "42161", asset_id: "eth-arbitrum" };
+    expect(nativeFundingFor(arb)?.bridge).toBe("https://www.bitpont.com/bridge/base/eth/arbitrum/eth/#bridgeTicket");
+    const sol = quote({
+      family: "solana", chain_id: "solana", asset_id: "sol-solana", symbol: "SOL", contract_address: "", decimals: 9,
+    });
+    expect(nativeFundingFor(sol)?.swap).toBe("https://www.bitpont.com/swap/usdc/sol/#swap-workspace");
+    expect(nativeFundingFor(sol)?.bridge).toBe("https://www.bitpont.com/bridge/base/usdc/solana/sol/#bridgeTicket");
+    expect(nativeFundingFor(sol)?.bnbBridge).toBe("https://www.bitpont.com/bridge/evm-56/usdc/solana/sol/#bridgeTicket");
+  });
+
+  it("hides funding for testnets, tokens, mismatched assets and inactive or changed quotes", () => {
+    for (const change of [
+      { is_testnet: true }, { contract_address: "custom" }, { symbol: "USDC" }, { decimals: 6 },
+      { chain_id: "ethereum" }, { network_id: "1" }, { asset_id: "custom" }, { family: "solana" },
+      { status: "paid" }, { amount_remaining_base: "0" }, { amount_received_base: "1" },
+    ] as const) {
+      expect(nativeFundingFor({ ...eth, ...change })).toBeUndefined();
+    }
+  });
+});
 
 describe("payment helpers", () => {
   it("pays the full amount until something arrives, then the remainder", () => {
