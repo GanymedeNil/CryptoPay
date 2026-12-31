@@ -284,6 +284,10 @@ export function WalletPanel({
             {t("wallet.funding.bridge", { input: funding.input, from: funding.from })}
             <span className="sr-only">{t("common.externalLink")}</span>
           </a>
+          <a className="block underline" href={funding.bnbBridge} target="_blank" rel="noopener noreferrer">
+            {t("wallet.funding.bridge", { input: "Binance-Peg USDC", from: "BNB Smart Chain" })}
+            <span className="sr-only">{t("common.externalLink")}</span>
+          </a>
         </details>
       )}
 

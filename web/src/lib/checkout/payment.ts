@@ -80,20 +80,24 @@ const fundingRoutes = [
     chain: "ethereum", id: "1", network: "Ethereum", from: "Base", input: "ETH",
     swap: "https://www.bitpont.com/swap/ethereum/usdc/eth/#swap-workspace",
     bridge: "https://www.bitpont.com/bridge/base/eth/ethereum/eth/#bridgeTicket",
+    bnbBridge: "https://www.bitpont.com/bridge/evm-56/usdc/ethereum/eth/#bridgeTicket",
   },
   {
     chain: "base", id: "8453", network: "Base", from: "Arbitrum", input: "ETH",
     swap: "https://www.bitpont.com/swap/base/usdc/eth/#swap-workspace",
     bridge: "https://www.bitpont.com/bridge/arbitrum/eth/base/eth/#bridgeTicket",
+    bnbBridge: "https://www.bitpont.com/bridge/evm-56/usdc/base/eth/#bridgeTicket",
   },
   {
     chain: "arbitrum", id: "42161", network: "Arbitrum", from: "Base", input: "ETH",
     bridge: "https://www.bitpont.com/bridge/base/eth/arbitrum/eth/#bridgeTicket",
+    bnbBridge: "https://www.bitpont.com/bridge/evm-56/usdc/arbitrum/eth/#bridgeTicket",
   },
   {
     chain: "solana", id: "", network: "Solana", from: "Base", input: "USDC",
     swap: "https://www.bitpont.com/swap/usdc/sol/#swap-workspace",
     bridge: "https://www.bitpont.com/bridge/base/usdc/solana/sol/#bridgeTicket",
+    bnbBridge: "https://www.bitpont.com/bridge/evm-56/usdc/solana/sol/#bridgeTicket",
   },
 ];
 

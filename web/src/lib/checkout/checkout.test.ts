@@ -28,6 +28,7 @@ describe("native funding", () => {
     });
     expect(nativeFundingFor(sol)?.swap).toBe("https://www.bitpont.com/swap/usdc/sol/#swap-workspace");
     expect(nativeFundingFor(sol)?.bridge).toBe("https://www.bitpont.com/bridge/base/usdc/solana/sol/#bridgeTicket");
+    expect(nativeFundingFor(sol)?.bnbBridge).toBe("https://www.bitpont.com/bridge/evm-56/usdc/solana/sol/#bridgeTicket");
   });
 
   it("hides funding for testnets, tokens, mismatched assets and inactive or changed quotes", () => {

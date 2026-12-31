@@ -134,6 +134,9 @@ describe("WalletPanel", () => {
     await userEvent.click(button);
     if (enabled) {
       await userEvent.click(await screen.findByText("Get ETH on Ethereum with Bitpont"));
+      expect(screen.getByRole("link", { name: /Binance-Peg USDC/ })).toHaveAttribute(
+        "href", "https://www.bitpont.com/bridge/evm-56/usdc/ethereum/eth/#bridgeTicket",
+      );
       const link = screen.getByRole("link", { name: /Bridge ETH from Base/ });
       expect(link).toHaveAttribute("href", "https://www.bitpont.com/bridge/base/eth/ethereum/eth/#bridgeTicket");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
